@@ -1,125 +1,133 @@
-# SI Rekrutmen Karyawan
+# Recruitment Information System (SI Rekrutmen Karyawan)
 
-Tugas kelompok UTS - Komputer Aplikasi Manajemen V.
-Teknologi: PHP Native, MySQL (mysqli + prepared statement), Bootstrap 5.
+A web-based recruitment system with two sides: an **admin panel** for HR to manage vacancies, applicants, interviews, and selection results, and an **applicant portal** where candidates register, apply, upload documents, and track their application status. Built as a course project for *Management Application Computing* (Komputer Aplikasi Manajemen V), Management Study Program, Universitas Komputer Indonesia (UNIKOM).
 
-## Cara menjalankan (XAMPP)
+**Demo video:** _add link here (Google Drive / YouTube unlisted)_
 
-1. Salin folder `rekrutmen` ke `C:\xampp\htdocs\`.
-2. Nyalakan **Apache** dan **MySQL** di XAMPP Control Panel.
-3. Buka phpMyAdmin, tab **Import**, pilih `database/db_rekrutmen.sql`, klik **Go**.
-4. Buka `http://localhost/rekrutmen/buat_admin.php` **sekali saja** untuk membuat akun admin, lalu **hapus file `buat_admin.php`**.
-5. Buka `http://localhost/rekrutmen/` dan masuk dengan `admin` / `admin123`.
+## Features
 
-Catatan:
-- Kalau folder diberi nama lain, ubah `BASE_URL` di `config/app.php`.
-- Kalau MySQL memakai password, ubah di `config/koneksi.php`.
-- Perlu internet saat menjalankan karena Bootstrap dimuat dari CDN.
+### Admin panel (HR)
+- **Login and dashboard** with summary cards and an applications-per-stage breakdown.
+- **Master data (CRUD + search):** departments, positions, selection stages, applicants, and vacancies, with relation dropdowns and foreign-key protection against deleting data that is still in use.
+- **Application management:** create and edit applications, and a **detail page** that brings together the applicant's documents, interviews, and final decision (accepted / rejected).
+- **Applicant documents:** browse, search, filter by type, view, download, and delete uploaded files.
+- **Interviews and recommendations:** record date, interviewer, interview type, four 1–5 ratings (communication, competence, experience, attitude), and notes. The total score is the average rating × 20, and a score of **70 or higher** is flagged as *Recommended*. The recommendation is advisory only; the final decision is made by the admin.
+- **Reports:** applications per vacancy, selection stage recap, and selection results.
+- **Result emails:** send acceptance or rejection emails per applicant, with a sending history log.
 
-## Fitur tambahan: dokumen, wawancara, rekomendasi, email
+### Applicant portal
+- **Register and log in** with email and password (stored as hashes, separate from admin accounts).
+- **Browse vacancies publicly;** the application form appears after login, with identity pre-filled from the account.
+- **Document upload:** CV (required), portfolio (file and/or link), diploma/transcript, ID, certificates, and other documents (PDF, DOC, DOCX, JPG, PNG, ZIP, max 5 MB each). File contents are checked, not just extensions, and files are stored under random names in a folder that browsers cannot open directly.
+- **My Applications:** each application shows the current selection stage, uploaded documents, and the final result once it is released. Applicants can only see their own data, and **scores, recommendations, and interview notes are never shown to applicants.**
+- **Password change** from the portal, and admin-assisted account creation or password reset for older applicants.
 
-**Sudah pernah import database sebelumnya?** Jalankan `database/migrasi_fitur_dokumen_wawancara_email.sql`
-di phpMyAdmin (tab SQL) agar data lama tetap ada. Instalasi baru cukup import `db_rekrutmen.sql`.
+## Tech Stack
 
-1. **Upload dokumen (halaman pelamar, `lamar.php`)**: CV (wajib), portofolio (file dan/atau link), ijazah/transkrip,
-   KTP, sertifikat, dan dokumen lain. Format PDF/DOC/DOCX/JPG/PNG/ZIP, maks. 5 MB per berkas.
-   Isi berkas dicek (bukan hanya ekstensinya). File disimpan di `storage/dokumen/` dengan nama acak, metadata di
-   tabel `dokumen_pelamar`. Folder itu tidak bisa dibuka langsung dari browser; admin mengunduh lewat `dokumen/unduh.php`.
-2. **Dokumen Pelamar (admin)**: menu Transaksi > Dokumen Pelamar (cari, filter jenis, lihat/unduh/hapus).
-   Admin juga bisa menambah dokumen dari halaman **Detail** lamaran.
-3. **Wawancara & Rekomendasi (admin)**: menu Transaksi > Wawancara & Rekomendasi. Admin mengisi tanggal, pewawancara,
-   jenis, 4 penilaian (1-5: komunikasi, kompetensi, pengalaman, sikap) dan catatan.
-   Skor total = rata-rata x 20. **Skor >= 70 = Direkomendasikan diterima**, di bawah itu = Tidak Direkomendasikan
-   (ubah `BATAS_REKOMENDASI` di `config/wawancara_helper.php`). Jika ada beberapa wawancara, dipakai rata-ratanya.
-   Rekomendasi hanya saran: keputusan akhir (Diterima/Ditolak) ditetapkan admin di halaman **Detail** lamaran.
-4. **Email hasil (Laporan > Hasil Seleksi & Email)**: tiap pelamar punya tombol **Kirim Email**. Tombol aktif
-   setelah keputusan Diterima/Ditolak; isi email menyesuaikan keputusan. Riwayat pengiriman tersimpan di `log_email`.
+| Layer | Technology |
+|---|---|
+| Backend | PHP (native) with `mysqli` and prepared statements |
+| Database | MySQL (managed with phpMyAdmin) |
+| Frontend | HTML, CSS, Bootstrap 5 (loaded via CDN) |
+| Email | Simulated by default (`.eml` files); optional SMTP |
+| Local server | XAMPP |
 
-### Pengaturan email (`config/mail.php`)
+## Database Design
 
-- `driver => 'log'` (bawaan): **simulasi**, email tidak dikirim, hanya disimpan sebagai `.eml` di `storage/email_log/`.
-- `driver => 'smtp'`: kirim sungguhan. Untuk Gmail: host `smtp.gmail.com`, port `587`, enkripsi `tls`,
-  username = alamat Gmail, password = *App Password* (butuh verifikasi 2 langkah). Isi juga `perusahaan` dan `dari_nama`.
-- `driver => 'mail'`: memakai `mail()` PHP (di XAMPP perlu sendmail dikonfigurasi, umumnya lebih sulit).
+Database `db_rekrutmen` has **11 tables** with primary and foreign keys:
 
-Catatan: batas upload PHP (`upload_max_filesize`, `post_max_size` di `php.ini`) harus cukup untuk beberapa berkas
-sekaligus; bawaan XAMPP (2 MB / 8 MB) membuat berkas di atas 2 MB ditolak dengan pesan ukuran melebihi batas server.
-
-## Akun pelamar (portal pantau status)
-
-**Sudah punya database sebelumnya?** Jalankan `database/migrasi_akun_pelamar.sql` di phpMyAdmin (aman diulang).
-Instalasi baru cukup import `db_rekrutmen.sql`. Akun contoh: `andini.pratiwi@example.com` / `pelamar123`
-(hapus atau ganti sebelum dipakai sungguhan).
-
-- **Daftar / masuk:** `akun/daftar.php`, `akun/masuk.php` (login pakai email + password, disimpan sebagai hash di tabel `akun_pelamar`).
-  Akun pelamar terpisah dari akun admin: sesi pelamar tidak bisa membuka halaman admin.
-- **Melamar wajib login:** halaman `lamar.php` tetap publik untuk melihat lowongan, tetapi formulirnya hanya muncul setelah login.
-  Identitas (nama, email, HP) diambil dari akun, jadi tidak perlu diisi ulang.
-- **Lamaran Saya** (`akun/index.php`): tiap lamaran menampilkan tahapan seleksi, posisi saat ini, dokumen yang diunggah, dan hasil akhir.
-  Pelamar hanya bisa membuka lamaran dan dokumennya sendiri. **Nilai, rekomendasi, dan catatan wawancara tidak pernah ditampilkan ke pelamar.**
-- **Hasil akhir tampil setelah email hasil terkirim.** Selama email belum dikirim dari Laporan > Hasil Seleksi & Email,
-  pelamar tetap melihat status "Sedang diproses". Ubah `TAMPIL_HASIL_SETELAH_EMAIL` di `config/akun_helper.php` ke `false`
-  jika hasil ingin langsung tampil saat keputusan ditetapkan. (Di mode email simulasi, email dianggap terkirim.)
-- **Keamanan:** akun dikunci 10 menit setelah 5 kali salah password; password minimal 8 karakter; semua form memakai token CSRF.
-- **Lupa password / pelamar lama:** pelamar yang tercatat sebelum fitur ini tidak bisa mendaftar ulang dengan emailnya (agar akunnya
-  tidak bisa diambil orang lain). Admin membuatkan akun atau mereset password dari halaman **Detail** lamaran (tombol *Buat Akun* / *Reset Password*);
-  password sementara tampil sekali, sampaikan ke pelamar lalu minta menggantinya di menu Password.
-
-## Yang perlu diisi kelompok
-
-- `config/anggota.php`: nama, NIM, dan peran anggota (tampil di footer).
-- `config/app.php`: `NAMA_KELOMPOK`.
-
-## Struktur database (db_rekrutmen)
-
-| Tabel | Jenis | Relasi |
+| Table | Type | Relationships |
 |---|---|---|
-| departemen | master | - |
-| jabatan | master | jabatan.id_departemen -> departemen |
-| tahapan_seleksi | master | - |
-| pelamar | master | - |
-| lowongan | master | lowongan.id_jabatan -> jabatan |
-| lamaran | transaksi | -> lowongan, pelamar, tahapan_seleksi |
-| dokumen_pelamar | transaksi | -> lamaran (hapus lamaran = dokumen ikut terhapus) |
-| wawancara | transaksi | -> lamaran (CASCADE) |
-| log_email | log | -> lamaran (CASCADE) |
-| akun_pelamar | akun | -> pelamar (CASCADE), login portal pelamar |
-| users | login | - |
+| `departemen` | Master | - |
+| `jabatan` | Master | `id_departemen` → `departemen` |
+| `tahapan_seleksi` | Master | - |
+| `pelamar` | Master | - |
+| `lowongan` | Master | `id_jabatan` → `jabatan` |
+| `lamaran` | Transaction | → `lowongan`, `pelamar`, `tahapan_seleksi` |
+| `dokumen_pelamar` | Transaction | → `lamaran` |
+| `wawancara` | Transaction | → `lamaran` (cascade) |
+| `log_email` | Log | → `lamaran` (cascade) |
+| `akun_pelamar` | Account | → `pelamar` (cascade) |
+| `users` | Admin login | - |
 
-## Struktur folder
+All sample data in `database/db_rekrutmen.sql` is **dummy data** (fictional names, `@example.com` emails).
+
+## Screenshots
+
+_Add screenshots to a `screenshots/` folder and link them here, for example:_
+
+<!--
+![Admin dashboard](screenshots/dashboard.png)
+![Application detail](screenshots/detail-lamaran.png)
+![Interview scoring](screenshots/wawancara.png)
+![Applicant portal](screenshots/portal-pelamar.png)
+-->
+
+## Getting Started (XAMPP)
+
+1. Download or clone this repository, then **rename the folder to `rekrutmen`** and copy it into `C:\xampp\htdocs\`.
+2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+3. Open phpMyAdmin → **Import** tab → select `database/db_rekrutmen.sql` → **Go**.
+4. Open `http://localhost/rekrutmen/buat_admin.php` **once** to create the admin account, then **delete `buat_admin.php`**.
+5. Open `http://localhost/rekrutmen/` and log in.
+
+**Demo accounts**
+
+| Role | Login | Password |
+|---|---|---|
+| Admin | `admin` | `admin123` |
+| Applicant (portal, `akun/masuk.php`) | `andini.pratiwi@example.com` | `pelamar123` |
+
+Notes:
+- If the folder has a different name, update `BASE_URL` in `config/app.php`.
+- If MySQL uses a password, update it in `config/koneksi.php` (default XAMPP uses user `root` with an empty password).
+- An internet connection is needed because Bootstrap is loaded from a CDN.
+- XAMPP's default PHP upload limits (2 MB per file, 8 MB per request) are lower than the app's 5 MB limit. Raise `upload_max_filesize` and `post_max_size` in `php.ini` to test larger files.
+- Keep the `.htaccess` files inside `storage/`; they block direct access to uploaded documents and email logs.
+- **Upgrading an older database?** Run `database/migrasi_akun_pelamar.sql` and `database/migrasi_fitur_dokumen_wawancara_email.sql` in phpMyAdmin. A fresh install only needs `db_rekrutmen.sql`.
+
+### Email settings (`config/mail.php`)
+
+| Driver | Behavior |
+|---|---|
+| `log` (default) | Simulation: emails are not sent, only saved as `.eml` files in `storage/email_log/` |
+| `smtp` | Real sending. For Gmail: host `smtp.gmail.com`, port `587`, encryption `tls`, username = Gmail address, password = an App Password |
+| `mail` | PHP `mail()` (needs sendmail configured) |
+
+**Never commit real SMTP credentials to a public repository.**
+
+## Project Structure
 
 ```
 rekrutmen/
 ├── dashboard.php, login.php, proses_login.php, logout.php, buat_admin.php
-├── config/      app.php, koneksi.php, helpers.php, auth.php, anggota.php
-├── layout/      header.php, sidebar.php, footer.php
-├── departemen/ jabatan/ lowongan/ pelamar/ tahapan/
-│     index.php (tampil + cari), tambah.php, proses_tambah.php,
-│     edit.php, proses_edit.php, hapus.php, _form.php
-├── transaksi/lamaran/  index.php, detail.php (dokumen + wawancara + keputusan), CRUD lamaran
-├── akun/        portal pelamar: daftar, masuk, index (Lamaran Saya), lamaran, unduh, ganti_password
-├── dokumen/     index.php, unduh.php, hapus.php, proses_upload.php
-├── wawancara/   index.php, tambah/edit (+proses), hapus.php, keputusan.php, _form.php
-├── laporan/     lamaran_per_lowongan.php, rekap_tahapan.php, hasil_seleksi.php, kirim_email.php
-├── storage/     dokumen/ (berkas pelamar), email_log/ (hasil simulasi email) - jangan dihapus .htaccess-nya
+├── lamar.php, proses_lamar.php      public vacancies + application form
+├── akun/          applicant portal: register, login, My Applications, downloads, change password
+├── config/        app, koneksi, helpers, auth, akun_helper, dokumen_helper,
+│                  wawancara_helper, lamaran_helper, email_helper, mail, anggota
+├── layout/        header.php, sidebar.php, footer.php
+├── departemen/ jabatan/ lowongan/ pelamar/ tahapan/    master data CRUD
+├── transaksi/lamaran/    application list, detail, CRUD, account reset
+├── dokumen/       applicant document management
+├── wawancara/     interviews, scoring, final decision
+├── laporan/       lamaran_per_lowongan, rekap_tahapan, hasil_seleksi, kirim_email
+├── email/         email test page
+├── storage/       dokumen/ (uploads), email_log/ (simulated emails)
 ├── assets/css/style.css
-└── database/db_rekrutmen.sql
+└── database/      db_rekrutmen.sql + migration scripts
 ```
 
-## Alur CRUD (sama untuk semua master)
+## Security Notes and Limitations
 
-- **Tampil + Cari**: `index.php` (GET `keyword` + `LIKE`)
-- **Tambah**: `tambah.php` -> `proses_tambah.php` (INSERT)
-- **Edit**: `edit.php?id=` (SELECT data lama) -> `proses_edit.php` (UPDATE ... WHERE)
-- **Hapus**: tombol Hapus (konfirmasi) -> `hapus.php` (DELETE). Jika data masih dipakai tabel lain, MySQL menolak (foreign key) dan aplikasi menampilkan pesan.
-- **Dropdown relasi**: `jabatan` memilih `departemen`, `lowongan` memilih `jabatan` (lihat `_form.php`).
+Implemented: password hashing, prepared statements, session-protected admin pages, separate admin and applicant sessions, account lockout after repeated failed applicant logins, upload validation with random file names and a non-public storage folder, and CSRF tokens on the applicant portal, document, interview, and email modules.
 
-## Checklist demo UTS
+Known gaps (this is a learning project, not production software): CSRF tokens are not yet applied to the five master-data CRUD modules, there is no role-based permission beyond admin versus applicant, the admin account is created by a helper script with a fixed demo password, and there are no automated tests. It is designed for local XAMPP use and has not been hardened for public hosting.
 
-- [ ] Database dan tabel terbuka tanpa error; PK, FK, relationship dapat dijelaskan
-- [ ] Login berhasil; akses `dashboard.php` tanpa login ditolak
-- [ ] Dashboard tampil dengan header, sidebar, footer, dan informasi ringkas
-- [ ] Sidebar mengarah ke modul yang benar
-- [ ] Tiap master: tampil, tambah, edit, hapus, cari
-- [ ] Coba hapus departemen yang sudah dipakai jabatan (pesan penolakan FK)
-- [ ] Setiap anggota paham bagian yang dikerjakan
+## Authors
+
+- Muhammad Rizqi Ramadhani
+- Ailsha Azka Sahda Nabilla
+
+## License
+
+Created for academic purposes. Feel free to use it as a learning reference.
