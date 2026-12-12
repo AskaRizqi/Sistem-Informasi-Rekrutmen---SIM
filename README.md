@@ -2,8 +2,6 @@
 
 A web-based recruitment system with two sides: an **admin panel** for HR to manage vacancies, applicants, interviews, and selection results, and an **applicant portal** where candidates register, apply, upload documents, and track their application status. Built as a course project for *Management Application Computing* (Komputer Aplikasi Manajemen V), Management Study Program, Universitas Komputer Indonesia (UNIKOM).
 
-**Demo video:** _add link here (Google Drive / YouTube unlisted)_
-
 ## Features
 
 ### Admin panel (HR)
