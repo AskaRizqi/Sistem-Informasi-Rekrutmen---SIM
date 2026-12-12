@@ -53,13 +53,13 @@ All sample data in `database/db_rekrutmen.sql` is **dummy data** (fictional name
 ## Screenshots
 screenshot/ss1.png
 <img src="screenshot/ss1.png" width="400" />
-<img src="screemshot/ss2.png" width="400" />
-<img src="screemshot/ss3.png" width="400" />
-<img src="screemshot/ss4.png" width="400" />
-<img src="screemshot/ss5.png" width="400" />
-<img src="screemshot/ss6.png" width="400" />
-<img src="screemshot/ss7.png" width="400" />
-<img src="screemshot/ss8.png" width="400" />
+<img src="screenshot/ss2.png" width="400" />
+<img src="screenshot/ss3.png" width="400" />
+<img src="screenshot/ss4.png" width="400" />
+<img src="screenshot/ss5.png" width="400" />
+<img src="screenshot/ss6.png" width="400" />
+<img src="screenshot/ss7.png" width="400" />
+<img src="screenshot/ss8.png" width="400" />
 
 <!--
 ![Admin dashboard](screenshots/dashboard.png)
