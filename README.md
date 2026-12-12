@@ -52,7 +52,14 @@ All sample data in `database/db_rekrutmen.sql` is **dummy data** (fictional name
 
 ## Screenshots
 
-(https://github.com/AskaRizqi/Sistem-Informasi-Rekrutmen---SIM/tree/9e1f211fa32a73f59c54e107ba84245203610abb/screenshot)
+<img src="screemshot/ss1.png" width="400" />
+<img src="screemshot/ss2.png" width="400" />
+<img src="screemshot/ss3.png" width="400" />
+<img src="screemshot/ss4.png" width="400" />
+<img src="screemshot/ss5.png" width="400" />
+<img src="screemshot/ss6.png" width="400" />
+<img src="screemshot/ss7.png" width="400" />
+<img src="screemshot/ss8.png" width="400" />
 
 <!--
 ![Admin dashboard](screenshots/dashboard.png)
