@@ -51,8 +51,8 @@ Database `db_rekrutmen` has **11 tables** with primary and foreign keys:
 All sample data in `database/db_rekrutmen.sql` is **dummy data** (fictional names, `@example.com` emails).
 
 ## Screenshots
-
-<img src="screemshot/ss1.png" width="400" />
+screenshot/ss1.png
+<img src="screenshot/ss1.png" width="400" />
 <img src="screemshot/ss2.png" width="400" />
 <img src="screemshot/ss3.png" width="400" />
 <img src="screemshot/ss4.png" width="400" />
